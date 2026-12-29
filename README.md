@@ -12,7 +12,7 @@ Each directory is a **self-contained, independently deployable architecture** fe
 
 | Architecture | SAA-C03 Domains | Core AWS Services | Key Pattern | Default Cost Profile |
 | :--- | :--- | :--- | :--- | :--- |
-| _Coming soon — first architecture pending_ | — | — | — | — |
+| [alb-ec2-path-routing](./alb-ec2-path-routing/) | Design Secure Architectures, Design Resilient Architectures | VPC, ALB, EC2, IAM (SSM), Security Groups | Origin-locked EC2 behind multi-AZ ALB with fixed-response 404 & keyless SSM | ~\$18–35/mo (no NAT) |
 
 ---
 

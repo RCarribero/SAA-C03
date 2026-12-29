@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars to customize defaults. Never commit terraform.tfvars.
+project_name               = "alb-ec2-routing"
+environment                = "dev"
+aws_region                 = "eu-west-1"
+instance_type              = "t3.micro"
+instance_count             = 2
+enable_deletion_protection = false
