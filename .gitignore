@@ -1,0 +1,51 @@
+# Terraform local directories and state files
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Terraform variable files (commit only *.tfvars.example)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform plans and CLI config
+*.tfplan
+.terraformrc
+terraform.rc
+
+# AWS credentials, keys, and local secrets
+.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+
+# Python / Lambda build artifacts (when using src/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.zip
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

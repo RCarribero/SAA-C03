@@ -1,0 +1,94 @@
+name: Terraform Offline Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Format, Validate & Static Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+          terraform_wrapper: false
+
+      - name: Discover architecture Terraform directories
+        id: discover
+        shell: bash
+        run: |
+          dirs=$(find . -mindepth 2 -maxdepth 2 -type d -name "terraform" ! -path "./.git/*" | sort)
+          if [ -z "$dirs" ]; then
+            echo "has_dirs=false" >> "$GITHUB_OUTPUT"
+            echo "No architecture terraform/ directories found yet. Skipping Terraform checks."
+          else
+            echo "has_dirs=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "dirs<<EOF"
+              echo "$dirs"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            echo "Discovered directories:"
+            echo "$dirs"
+          fi
+
+      - name: Terraform Format Check
+        if: steps.discover.outputs.has_dirs == 'true'
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Offline Init & Validate
+        if: steps.discover.outputs.has_dirs == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r dir; do
+            [ -z "$dir" ] && continue
+            echo "::group::Validating $dir"
+            (
+              cd "$dir"
+              terraform init -backend=false -input=false
+              terraform validate
+            )
+            echo "::endgroup::"
+          done <<< "${{ steps.discover.outputs.dirs }}"
+
+      - name: Setup TFLint
+        if: steps.discover.outputs.has_dirs == 'true'
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Run TFLint
+        if: steps.discover.outputs.has_dirs == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r dir; do
+            [ -z "$dir" ] && continue
+            echo "::group::Linting $dir"
+            (
+              cd "$dir"
+              tflint --init
+              tflint --recursive --minimum-failure-severity=error
+            )
+            echo "::endgroup::"
+          done <<< "${{ steps.discover.outputs.dirs }}"
+
+      - name: Run Trivy IaC Misconfiguration Scan (Advisory)
+        if: steps.discover.outputs.has_dirs == 'true'
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: "0"
